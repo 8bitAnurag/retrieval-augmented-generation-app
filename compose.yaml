@@ -1,0 +1,28 @@
+services:
+  ollama:
+    image: 'ollama/ollama:latest'
+    container_name: ollama
+    ports:
+      - '11434:11434'  # FIXED: Maps specific port so Spring can find it
+    volumes:
+      - ollama_storage:/root/.ollama # FIXED: Saves the model so you don't download it twice
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h # OPTIONAL: Keeps model loaded for speed
+
+  pgvector:
+    image: 'pgvector/pgvector:pg16'
+    container_name: vector-db
+    environment:
+      - 'POSTGRES_DB=vector_database'
+      - 'POSTGRES_PASSWORD=password'
+      - 'POSTGRES_USER=user'
+    labels:
+      - "org.springframework.boot.service-connection=postgres" # Magic Spring connection
+    ports:
+      - '5432:5432' # FIXED: Maps specific port so you can check DB with tools
+    volumes:
+      - db_storage:/var/lib/postgresql/data # FIXED: Saves your PDF data
+
+volumes:
+  ollama_storage:
+  db_storage:
